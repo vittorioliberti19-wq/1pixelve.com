@@ -1094,6 +1094,7 @@
           <div class="form-group">
             <label for="fechaInicio">Fecha de inicio del acuerdo</label>
             <input type="date" id="fechaInicio" autocomplete="off" />
+              <output id="fechaInicioFin" for="fechaInicio" aria-live="polite"></output>
           </div>
         </div>
       </section>
@@ -1183,6 +1184,7 @@
     </footer>
 </div>
 
+    <script src="../acuerdo.js"></script>
     <script>
       /* ============================================================
          GATE — comparación de hash SHA-256 client-side.
@@ -1400,6 +1402,7 @@
           mensual: total / meses,
           cliente: $("cliente").value.trim(),
           fechaInicio: $("fechaInicio").value,
+          fechaFin: finDelAcuerdo($("fechaInicio").value, meses),
         };
       }
 
@@ -1411,6 +1414,7 @@
         // Un "Copiada ✓" viejo no debe quedar al cambiar la propuesta.
         copyFeedback.classList.remove("show");
         const r = calcular();
+        $("fechaInicioFin").textContent = r?.fechaFin ? "Fin del acuerdo: " + fechaAcuerdo(r.fechaFin) : "";
         $("resultEmpty").classList.toggle("hidden", !!r);
         $("resultBody").classList.toggle("hidden", !r);
         if (!r) {
@@ -1491,6 +1495,7 @@
         l.push("*Propuesta 1PIXEL · " + CFG.titulo + "*");
         if (r.cliente) l.push("Para: " + r.cliente);
         if (r.fechaInicio) l.push("Inicio del acuerdo: " + fechaAcuerdo(r.fechaInicio));
+        if (r.fechaFin) l.push("Fin del acuerdo: " + fechaAcuerdo(r.fechaFin));
         l.push("");
         r.sel.forEach((n) => {
           const c = CFG.circuitos.find((x) => x.n === n);
@@ -1637,6 +1642,10 @@
         doc.setTextColor(110, 110, 110);
         if (r.fechaInicio) {
           doc.text("Inicio del acuerdo: " + fechaAcuerdo(r.fechaInicio), M, y);
+          y += 5.5;
+        }
+        if (r.fechaFin) {
+          doc.text("Fin del acuerdo: " + fechaAcuerdo(r.fechaFin), M, y);
           y += 5.5;
         }
         doc.text(

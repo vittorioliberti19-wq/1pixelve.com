@@ -23,6 +23,7 @@ function calcular({ circuitos, meses, prepago = false, divisas = false, extra = 
   };
   const context = { document, Intl, Number, Math, Array };
   vm.createContext(context);
+  vm.runInContext(fs.readFileSync("calculadora/acuerdo.js", "utf8"), context);
   vm.runInContext(source.slice(start, end) + "\nglobalThis.resultado = calcular; globalThis.formatoPorcentaje = porcentaje;", context);
   const resultado = context.resultado();
   if (resultado) resultado.formatoPorcentaje = context.formatoPorcentaje;

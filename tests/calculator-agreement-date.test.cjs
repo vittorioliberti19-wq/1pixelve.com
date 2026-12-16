@@ -39,3 +39,10 @@ assert.match(galerias, /\[\["fechaInicio", "multiFechaInicio"\], \["multiFechaIn
 assert.match(galerias, /\$\("multiFechaInicio"\)\.value/, "Galerías multimarca: fecha no llega al PDF.");
 
 console.log("calculator-agreement-date: OK");
+
+const vigencia = vm.createContext({});
+vm.runInContext(fs.readFileSync("calculadora/acuerdo.js", "utf8"), vigencia);
+assert.equal(vigencia.finDelAcuerdo("2026-12-15", 3), "2027-03-14");
+assert.equal(vigencia.finDelAcuerdo("2027-01-31", 1), "2027-02-27");
+assert.equal(vigencia.finDelAcuerdo("2027-11-30", 3), "2028-02-28");
+assert.equal(vigencia.finDelAcuerdo("", 3), "");

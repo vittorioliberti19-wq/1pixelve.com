@@ -1144,6 +1144,7 @@
             <div class="form-group">
               <label for="fechaInicio">Fecha de inicio del acuerdo</label>
               <input type="date" id="fechaInicio" autocomplete="off" />
+              <output id="fechaInicioFin" for="fechaInicio" aria-live="polite"></output>
             </div>
             <div class="form-group">
               <label for="firmante">Nombre del firmante</label>
@@ -1250,6 +1251,7 @@
     </footer>
 </div>
 
+    <script src="../acuerdo.js"></script>
     <script>
       /* ============================================================
          GATE — comparación de hash SHA-256 client-side.
@@ -1480,6 +1482,7 @@
           email: $("email").value.trim(),
           direccion: $("direccion").value.trim(),
           fechaInicio: $("fechaInicio").value,
+          fechaFin: finDelAcuerdo($("fechaInicio").value, meses),
           firmante: $("firmante").value.trim(),
           cedulaFirmante: $("cedulaFirmante").value.trim(),
           cargoFirmante: $("cargoFirmante").value.trim(),
@@ -1494,6 +1497,7 @@
         // Un "Copiada ✓" viejo no debe quedar al cambiar la propuesta.
         copyFeedback.classList.remove("show");
         const r = calcular();
+        $("fechaInicioFin").textContent = r?.fechaFin ? "Fin del acuerdo: " + fechaAcuerdo(r.fechaFin) : "";
         $("resultEmpty").classList.toggle("hidden", !!r);
         $("resultBody").classList.toggle("hidden", !r);
         if (!r) {
@@ -1578,6 +1582,7 @@
         if (r.cliente) l.push("Para: " + r.cliente);
         if (r.rif) l.push("RIF: " + r.rif);
         if (r.fechaInicio) l.push("Inicio del acuerdo: " + fechaAcuerdo(r.fechaInicio));
+        if (r.fechaFin) l.push("Fin del acuerdo: " + fechaAcuerdo(r.fechaFin));
         l.push("");
         r.sel.forEach((n) => {
           const c = CFG.circuitos.find((x) => x.n === n);
@@ -1728,6 +1733,7 @@
           r.direccion && "Dirección: " + r.direccion,
           r.email && "Correo: " + r.email,
           r.fechaInicio && "Inicio del acuerdo: " + fechaAcuerdo(r.fechaInicio),
+          r.fechaFin && "Fin del acuerdo: " + fechaAcuerdo(r.fechaFin),
           r.firmante && "Firmante: " + r.firmante,
           r.cedulaFirmante && "C.I.: " + r.cedulaFirmante,
           r.cargoFirmante && "Cargo: " + r.cargoFirmante,

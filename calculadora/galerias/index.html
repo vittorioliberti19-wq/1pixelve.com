@@ -1212,6 +1212,7 @@
               <div class="form-group">
                 <label for="fechaInicio">Fecha de inicio del acuerdo</label>
                 <input type="date" id="fechaInicio" autocomplete="off" />
+                <output id="fechaInicioFin" for="fechaInicio" aria-live="polite"></output>
               </div>
               <div class="form-group">
                 <label for="clienteFirmante"
@@ -1506,6 +1507,7 @@
                 <div class="form-group">
                   <label for="multiFechaInicio">Fecha de inicio del acuerdo</label>
                   <input type="date" id="multiFechaInicio" autocomplete="off" />
+                  <output id="multiFechaInicioFin" for="multiFechaInicio" aria-live="polite"></output>
                 </div>
 
                 <!-- Firma por el cliente / grupo (representante único) -->
@@ -1630,6 +1632,7 @@
     </footer>
     </div>
 
+    <script src="../acuerdo.js"></script>
     <script>
       /* ============================================================
          GATE — comparación de hash SHA-256 client-side.
@@ -1878,10 +1881,25 @@
           ["input", "change"].forEach((evento) => {
             $(origen).addEventListener(evento, () => {
               $(destino).value = $(origen).value;
+              mostrarFinAcuerdo();
             });
           });
         },
       );
+
+      function mostrarFinAcuerdo() {
+        const mono = calcular();
+        const inicio = $("fechaInicio").value;
+        const fin = finDelAcuerdo(inicio, mono?.dur);
+        $("fechaInicioFin").textContent = fin ? "Fin del acuerdo: " + fechaAcuerdo(fin) : "";
+        const multiInicio = $("multiFechaInicio").value;
+        $("multiFechaInicioFin").textContent = multiInicio
+          ? "Fin del acuerdo por marca: " + marcasState.map((marca, i) =>
+              ((marca.nombre ?? "").trim() || "Marca " + (i + 1)) + ": " +
+              fechaAcuerdo(finDelAcuerdo(multiInicio, marca.plan))
+            ).join(" · ")
+          : "";
+      }
 
       const resultEmpty = $("resultEmpty");
       const resultBody = $("resultBody");
@@ -1889,6 +1907,8 @@
 
       function recalcular() {
         const r = calcular();
+        const fin = finDelAcuerdo($("fechaInicio").value, r?.dur);
+        $("fechaInicioFin").textContent = fin ? "Fin del acuerdo: " + fechaAcuerdo(fin) : "";
 
         if (!r) {
           resultEmpty.classList.remove("hidden");
@@ -1997,6 +2017,7 @@
         if (rif) lineas.push("RIF: " + rif);
         if (email) lineas.push("Correo: " + email);
         if (fechaInicio) lineas.push("Inicio del acuerdo: " + fechaAcuerdo(fechaInicio));
+        if (fechaInicio) lineas.push("Fin del acuerdo: " + fechaAcuerdo(finDelAcuerdo(fechaInicio, r.dur)));
         lineas.push("");
         lineas.push(
           "📍 " +
@@ -2189,6 +2210,7 @@
         if (cDir) detalles.push(cDir);
         if (cEmail) detalles.push(cEmail);
         if (cFechaInicio) detalles.push("Inicio del acuerdo: " + fechaAcuerdo(cFechaInicio));
+        if (cFechaInicio) detalles.push("Fin del acuerdo: " + fechaAcuerdo(finDelAcuerdo(cFechaInicio, r.dur)));
         if (detalles.length) {
           doc.setFont("helvetica", "normal");
           doc.setFontSize(9.5);
@@ -2728,6 +2750,7 @@
       }
 
       function renderMultiConsolidado(r) {
+        mostrarFinAcuerdo();
         const activas = marcasState.filter((m) => m.galerias.length > 0);
         $("multiAviso").style.display =
           activas.length > 0 && activas.length < MIN_MARCAS_MULTI
@@ -2812,6 +2835,7 @@
         r.marcas.forEach((m) => {
           lineas.push("");
           lineas.push("*" + m.nombre + "* — plan " + m.plan + " meses");
+          if (fechaInicio) lineas.push("Fin del acuerdo: " + fechaAcuerdo(finDelAcuerdo(fechaInicio, m.plan)));
           m.galerias.forEach((k) => {
             lineas.push("• " + GAL[k].nombre);
           });
@@ -3003,7 +3027,7 @@
 
         r.marcas.forEach((m) => {
           const e = m.elegido;
-          ensureSpace(24 + m.galerias.length * 5.5);
+          ensureSpace(30 + m.galerias.length * 5.5);
           y += 12;
           doc.setFillColor(139, 0, 255);
           doc.rect(M, y - 4.5, 1.4, 12 + m.galerias.length * 5.5, "F");
@@ -3015,6 +3039,10 @@
           doc.setFont("helvetica", "normal");
           doc.setFontSize(9.5);
           doc.setTextColor(70, 70, 70);
+          if (fechaInicio) {
+            doc.text("Fin del acuerdo: " + fechaAcuerdo(finDelAcuerdo(fechaInicio, m.plan)), M + 6, y);
+            y += 5.5;
+          }
           m.galerias.forEach((k) => {
             doc.text("•  Galeria " + GALERIAS[k].nombre, M + 6, y);
             y += 5.5;
